@@ -13,7 +13,7 @@ int main(void){
 	ssize_t n;
 	char *argv[MAX_ARGS];
 	while (1) {
-		printf("Quarky>");
+		printf("quarky>");
 		fflush(stdout);
 	
 		n = getline(&line, &len, stdin);	//Here n is ssize_t which signed size type hence allowing to hold negative values 
