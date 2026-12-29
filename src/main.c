@@ -11,6 +11,7 @@ int main(void){
 	n = getline(&line, &len, stdin);	//Here n is ssize_t which signed size type hence allowing to hold negative values 
 	if( n == -1){
 		printf("\n");
+		break;
 	}
 	printf("%p", &line);
 	}
