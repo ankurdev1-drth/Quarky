@@ -25,10 +25,6 @@ int main(void){
 		int args = parse_line(line, argv, MAX_ARGS);
 		if (args == 0)	//blank line: just show the prompt again
 			continue; 
-		//Printing the words so that we can test the parser
-		for( int j = 0; j<args; j++){
-			printf("argv[%d] = \"%s\"\n", j, argv[j]);
-		}
 	}
 	free(line);
 	return 0;
