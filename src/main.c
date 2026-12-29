@@ -13,7 +13,7 @@ int main(void){
 		printf("\n");
 		break;
 	}
-	printf("%s", &line); //WARNING here line is a string!!
+	printf("%s", line); //WARNING here line is a string!!
 	}
 	free(line);
 	return 0;
