@@ -1,6 +1,6 @@
 #include <string.h>
 #include "parser.h"
-
+#include <stdio.h>
 
 int parse_line(char *line, char **argv, int max_args){
 	int count = 0;
@@ -59,4 +59,3 @@ int parse_redirect(char **argv, struct redirect *r){
 	argv[j] = NULL;
 	return 0;
 }
-
