@@ -41,7 +41,7 @@ int main(void){
 		}
 
 		struct redirect r;
-		if (parse_redirects(argv, &r) == -1)
+		if (parse_redirect(argv, &r) == -1)
 			continue;
 		
 		execute(argv, &r);
