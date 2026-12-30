@@ -28,9 +28,11 @@ int execute(char **argv, struct redirect *r) {
 				}
 			dup2(fd, STDOUT_FILENO);
 			close(fd);
-		} else if (r->infile != NULL) {
+		}
+			
+		if (r->infile != NULL) {
 			int fd = open(r->infile, O_RDONLY);
-			if (fd == -1) {perror(r->infile);_exit(1); }
+			if (fd == -1) { perror(r->infile);_exit(1); }
 			dup2(fd, STDIN_FILENO);
 			close(fd);
 		}
