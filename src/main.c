@@ -4,7 +4,10 @@
 #include <sys/types.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include "parser.h"
+#include "executor.h"
+
 
 #define MAX_ARGS 64
 int main(void){ 
@@ -25,6 +28,19 @@ int main(void){
 		int args = parse_line(line, argv, MAX_ARGS);
 		if (args == 0)	//blank line: just show the prompt again
 			continue; 
+		
+		//built-ins:
+		if (strcmp(argv[0], "exit") == 0)
+			break;
+		
+		if (strcmp(argv[0], "cd") == 0) {
+			const char *dir = argv[1]? argv[1] : getenv("HOME");
+		if (dir == NULL || chdir(dir) == -1)
+			perror("cd");	
+		continue;
+		}
+		
+		execute(argv);
 	}
 	free(line);
 	return 0;
