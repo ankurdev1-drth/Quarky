@@ -39,8 +39,12 @@ int main(void){
 			perror("cd");	
 		continue;
 		}
+
+		struct redirect r;
+		if (parse_redirects(argv, &r) == -1)
+			continue;
 		
-		execute(argv);
+		execute(argv, &r);
 	}
 	free(line);
 	return 0;
