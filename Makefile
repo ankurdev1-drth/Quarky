@@ -2,9 +2,9 @@ CC = gcc
 CFLAGS = -Wall -Wextra -g
 SRC = $(wildcard  src/*.c)
 
-Quarky: $(SRC)
-	$(CC) $(CFLAGS) $(SRC) -o Quarky
+quarky: $(SRC)
+	$(CC) $(CFLAGS) $(SRC) -o quarky
 
 clean:
-	rm -f Quarky
+	rm -f quarky
 
