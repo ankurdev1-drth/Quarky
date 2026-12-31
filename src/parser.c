@@ -18,6 +18,7 @@ int parse_line(char *line, char **argv, int max_args){
     return count;
 }
 
+
 int parse_redirect(char **argv, struct redirect *r){
 	r->infile = NULL;
 	r->outfile = NULL;
@@ -58,4 +59,28 @@ int parse_redirect(char **argv, struct redirect *r){
 	}
 	argv[j] = NULL;
 	return 0;
+}
+
+
+int split_pipeline(char **argv, char **cmds[], int max_cmds) {
+	int n = 0;
+	cmds[n++] = argv; // first command starts at argv[0]
+	for(int i =0; argv[i] != NULL; i++){
+		if (strcmp(argv[i], "|") == 0) {
+		     argv[i] = NULL; // ends the current command
+		     if (cmds[n-1] == NULL){
+				fprintf(stderr, "quarky: syntax error: exepcted command before '|'\n");
+		    		return -1;
+		     }
+		     if (argv[i+1] == NULL){
+				fprintf(stderr, "quarky: syntax error: expected command after '|'\n");
+				return -1;
+		     }
+		     if (n == max_cmds) {
+			fprintf(stderr, "quark:overflow: too many commands");
+			return -1;
+		     } 
+		}
+	}
+	return n; 
 }
