@@ -21,25 +21,9 @@ int execute(char **argv, struct redirect *r) {
 	        return -1;
 	    }
 	
-	    if (pid == 0) {                     // child: become the command
-	
-		if(r->outfile !=NULL){
-			int flags = O_WRONLY | O_CREAT | (r->append?O_APPEND : O_TRUNC);
-			int fd = open(r->outfile, flags, 0644);
-			if (fd == -1){ 
-					perror(r->outfile); 
-					_exit(1); 
-				}
-			dup2(fd, STDOUT_FILENO);
-			close(fd);
-		}
-			
-		if (r->infile != NULL) {
-			int fd = open(r->infile, O_RDONLY);
-			if (fd == -1) { perror(r->infile);_exit(1); }
-			dup2(fd, STDIN_FILENO);
-			close(fd);
-		}
+	    if (pid == 0) {              
+		
+		apply_redirects(r);	
 
 	        execvp(argv[0], argv);
 	        perror(argv[0]);                // only reached if execvp failed
@@ -65,10 +49,72 @@ static void apply_redirects(struct redirect *r) {
 		close(fd);
 	}
 	if (r->outfile != NULL){
-		int flags = O_WRONLY | O_CREAT | (r->append? O_APPEND; O_TRUNIC);
+		int flags = O_WRONLY | O_CREAT | (r->append? O_APPEND: O_TRUNC);
 		int fd = open(r->outfile, flags, 0644);
 		if (fd == -1) {perror(r->outfile);_exit(1);}
 		dup2(fd, STDOUT_FILENO);
 		close(fd);
 	 }
+}
+
+
+
+int execute_pipeline(char **cmds[], struct redirect rs[], int n) {
+	pid_t pids[MAX_CMDS];
+	int started = 0;
+	int prev_read = -1;
+	int failed = 0;
+		
+	for (int i = 0; i < n; i++) {
+	int fds[2] = {-1, -1};
+	
+	if (i < n -1 && pipe(fds) == -1) {
+		perror("pipe");
+		failed = 1;
+		break;
+	}
+	
+	pid_t pid = fork();
+	if (pid == -1) {
+		perror("fork");
+		if (fds[0] != -1) { close(fds[0]); close(fds[1]);}
+		failed = 1;
+		break;
+	}
+	
+	if (pid == 0) {
+		if (prev_read != -1) {
+			dup2(prev_read, STDIN_FILENO);
+			close(prev_read);
+		}
+		if (fds[1] != -1) {
+			dup2(fds[1], STDIN_FILENO);
+			close(fds[0]);
+			close(fds[1]);
+		}
+		
+		apply_redirects(&rs[i]);  // a > or < overrides the pipe
+		execvp(cmds[i][0], cmds[1]);
+		perror(cmds[i][0]);
+		_exit(127);
+	}
+	
+	//parent
+	pids[started++] = pid;
+	if (prev_read != -1) close (prev_read); 	//done with the old read end
+	if (fds[1] != -1) close(fds[1]);	// the parent never writes
+	prev_read = fds[0];			//keep for the next child
+	}
+	
+	if (prev_read != -1)  close (prev_read);
+	
+	int last_status = 1;
+	for (int i = 0; i < started; i++){
+		int status;
+		waitpid(pids[i], &status, 0);
+		if (i == started -1 && WIFEXITED(status))
+			last_status = WEXITSTATUS(status);
+	 }
+	
+	return failed? -1 : last_status;
 }
