@@ -6,6 +6,10 @@
 #include "parser.h"
 #include <fcntl.h>
 
+//prototype:
+static void apply_redirects(struct redirect *r);
+int execute_pipeline(char **cmds[], struct redirect rs[], int n);
+
 
 int execute(char **argv, struct redirect *r) {
 	int status;
@@ -53,5 +57,18 @@ int execute(char **argv, struct redirect *r) {
 	    return 1;                           // killed by a signal
 }
 
-int execute_pipeline(char **cmds[], struct redirect rs[], int n){
+static void apply_redirects(struct redirect *r) {
+	if (r->infile != NULL){
+		int fd = open(r->infile, O_RDONLY);
+		if (fd == -1) { perror(r->infile); _exit(1); }
+		dup2(fd, STDIN_FILENO);
+		close(fd);
 	}
+	if (r->outfile != NULL){
+		int flags = O_WRONLY | O_CREAT | (r->append? O_APPEND; O_TRUNIC);
+		int fd = open(r->outfile, flags, 0644);
+		if (fd == -1) {perror(r->outfile);_exit(1);}
+		dup2(fd, STDOUT_FILENO);
+		close(fd);
+	 }
+}
