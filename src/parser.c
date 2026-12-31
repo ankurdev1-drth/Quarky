@@ -68,7 +68,8 @@ int split_pipeline(char **argv, char **cmds[], int max_cmds) {
 	for(int i =0; argv[i] != NULL; i++){
 		if (strcmp(argv[i], "|") == 0) {
 		     argv[i] = NULL; // ends the current command
-		     if (cmds[n-1] == NULL){
+		     
+		     if (cmds[n-1][0] == NULL){
 				fprintf(stderr, "quarky: syntax error: exepcted command before '|'\n");
 		    		return -1;
 		     }
@@ -76,10 +77,11 @@ int split_pipeline(char **argv, char **cmds[], int max_cmds) {
 				fprintf(stderr, "quarky: syntax error: expected command after '|'\n");
 				return -1;
 		     }
-		     if (n == max_cmds) {
-			fprintf(stderr, "quark:overflow: too many commands");
+		     if (n >= max_cmds) {
+			fprintf(stderr, "quark:too many commands in pipeline\n");
 			return -1;
 		     } 
+			cmds[n++] = &argv[i+1]; 	//next command starts after the '|'
 		}
 	}
 	return n; 
