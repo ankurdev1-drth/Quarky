@@ -52,3 +52,6 @@ int execute(char **argv, struct redirect *r) {
 	        return WEXITSTATUS(status);
 	    return 1;                           // killed by a signal
 }
+
+int execute_pipeline(char **cmds[], struct redirect rs[], int n){
+}
