@@ -29,6 +29,30 @@ int main(void){
 		if (args == 0)	//blank line: just show the prompt again
 			continue; 
 		
+		//Seperate commands, cut at each '|'
+		char **cmds[MAX_CMDS];
+		int ncmds = split_pipeline(argv, cmds, MAX_CMDS);
+		if (ncmds == -1)
+			continue;
+		
+	
+		//Strip < > >> out of each command
+		struct redirect rs[MAX_CMDS];
+		int bad = 0;
+		for (int i = 0; i < ncmds; i++) {
+			if (parse_redirect(cmds[i], &rs[i]) == -1) {
+				bad = 1;
+				break;
+			}
+			if (cmds[i][0] == NULL) {
+				fprintf(stderr, "quarky:syntax error: missing command\n");
+			bad = 1;
+			break;
+			}
+		}
+		if (bad)
+			continue;
+
 		//built-ins:
 		if (strcmp(argv[0], "exit") == 0)
 			break;
@@ -44,7 +68,11 @@ int main(void){
 		if (parse_redirect(argv, &r) == -1)
 			continue;
 		
-		execute(argv, &r);
+		//runing it
+		if (ncmds == 1)
+			execute(cmds[0], &rs[0]);
+		else
+			execute_pipeline(cmds, rs, ncmds);
 	}
 	free(line);
 	return 0;
