@@ -15,9 +15,10 @@ and designed to grow into a command interface for robots.
 Requires gcc, make and the readline development files.
 - Arch/Manjaro: `sudo pacman -S base-devel readline`
 - Debian/Ubuntu: `sudo apt install build-essential libreadline-dev`
+-----------------------------------------------------------------------------------------------------------------------------------------------------
  
 ## Installation:-
- ` git clone https://github.com/ankurdev1-drth/quark `
+- Clone the repository in your terminal:` git clone https://github.com/ankurdev1-drth/quark `. 
   `cd Quark`
   `make ./quarky`
 
