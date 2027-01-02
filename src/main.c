@@ -8,6 +8,8 @@
 #include "parser.h"
 #include "executor.h"
 #include <signal.h>
+#include <readline/readline.h>
+#include <readline/history.h>
 
 #define MAX_ARGS 64
 
