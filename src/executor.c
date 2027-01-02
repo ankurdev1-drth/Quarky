@@ -5,26 +5,28 @@
 #include "executor.h"
 #include "parser.h"
 #include <fcntl.h>
+#include <signal.h>
 
 //prototype:
 static void apply_redirects(struct redirect *r);
 int execute_pipeline(char **cmds[], struct redirect rs[], int n);
-
+static void reset_signals(void);
 
 int execute(char **argv, struct redirect *r) {
 	int status;
 		pid_t pid = fork();   //created a child porcess	
-	
-	
+			
+		
 	    if (pid == -1) {                    // fork failed
 	        perror("fork");
 	        return -1;
 	    }
 	
 	    if (pid == 0) {              
-		
+	
 		apply_redirects(r);	
-
+		
+		reset_signals();	
 	        execvp(argv[0], argv);
 	        perror(argv[0]);                // only reached if execvp failed
 	        _exit(127);                     // 127 = "command not found" by convention
@@ -94,6 +96,8 @@ int execute_pipeline(char **cmds[], struct redirect rs[], int n) {
 		}
 		
 		apply_redirects(&rs[i]);  // a > or < overrides the pipe
+
+		reset_signals();	
 		execvp(cmds[i][0], cmds[1]);
 		perror(cmds[i][0]);
 		_exit(127);
@@ -117,4 +121,14 @@ int execute_pipeline(char **cmds[], struct redirect rs[], int n) {
 	 }
 	
 	return failed? -1 : last_status;
+}
+
+
+static void reset_signals(void) {
+	struct sigaction san;
+	san.sa_handler = SIG_DFL;
+	sigemptyset(&san.sa_mask);
+	san.sa_flags = 0;
+		
+	sigaction(SIGINT, &san,  NULL); //applied!
 }

@@ -7,18 +7,32 @@
 #include <unistd.h>
 #include "parser.h"
 #include "executor.h"
-
+#include <signal.h>
 
 #define MAX_ARGS 64
+
+
+
+
+
 int main(void){ 
 	char *line = NULL; 
 	size_t len = 0;  
 	ssize_t n;
 	char *argv[MAX_ARGS];
+	
+	//To ignore the behaviour of Ctrl+C
+	struct sigaction sa;
+	sa.sa_handler = SIG_IGN;		//for ignoring the signal
+	sigemptyset(&sa.sa_mask); // block no extra signals while handling	or simply initializer the signalmask to empty
+	sa.sa_flags = 0;	
+	sigaction(SIGINT, &sa, NULL);		//apply it to SIGINT	
+
 	while (1) {
 		printf("quarky>");
 		fflush(stdout);
 	
+				
 		n = getline(&line, &len, stdin);	//Here n is ssize_t which signed size type hence allowing to hold negative values 
 		if ( n == -1){  //Ctrl+D
 		 printf("\n");
