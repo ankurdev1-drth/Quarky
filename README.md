@@ -1,4 +1,4 @@
-## Quarky:-
+# Quarky:-
 A small Unix shell written in C, built to learn how Linux runs programs,
 and designed to grow into a command interface for robots.
 
