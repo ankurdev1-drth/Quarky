@@ -39,4 +39,5 @@ Operators need spaces around them (`a > b`, not `a>b`). LINUX ONLY.
 - [ ] ESP32 backend over serial (servo , HC-SRO04, LEDs)
 - [ ] micro-ROS / ROS 2 bridge
 
-
+## License Used:
+- MIT License
