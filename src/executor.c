@@ -11,6 +11,7 @@
 static void apply_redirects(struct redirect *r);
 int execute_pipeline(char **cmds[], struct redirect rs[], int n);
 static void reset_signals(void);
+static int decode_status (int status);
 
 int execute(char **argv, struct redirect *r) {
 	int status;
@@ -38,9 +39,9 @@ int execute(char **argv, struct redirect *r) {
 	        return -1;
 	    }
 
-	    if (WIFEXITED(status))              // exited normally
-	        return WEXITSTATUS(status);
-	    return 1;                           // killed by a signal
+	    if (WIFSIGNALED(status) && WTERMSIG(status) == SIGINT)              // exited normally
+	        write(STDOUT_FILENO, "\n", 1);			
+	    return decode_status(status);
 }
 
 static void apply_redirects(struct redirect *r) {
@@ -66,7 +67,6 @@ int execute_pipeline(char **cmds[], struct redirect rs[], int n) {
 	int started = 0;
 	int prev_read = -1;
 	int failed = 0;
-		
 	for (int i = 0; i < n; i++) {
 	int fds[2] = {-1, -1};
 	
@@ -112,13 +112,18 @@ int execute_pipeline(char **cmds[], struct redirect rs[], int n) {
 	
 	if (prev_read != -1)  close (prev_read);
 	
+	int interrupted = 0;
 	int last_status = 1;
 	for (int i = 0; i < started; i++){
 		int status;
 		waitpid(pids[i], &status, 0);
-		if (i == started -1 && WIFEXITED(status))
-			last_status = WEXITSTATUS(status);
-	 }
+		if (WIFSIGNALED(status) && WTERMSIG(status) == SIGINT)
+			interrupted = 1;
+		if ( i == started -1)
+			last_status = decode_status(status);
+	 }	
+	if (interrupted)
+		write(STDOUT_FILENO, "\n", 1);
 	
 	return failed? -1 : last_status;
 }
@@ -131,4 +136,14 @@ static void reset_signals(void) {
 	san.sa_flags = 0;
 		
 	sigaction(SIGINT, &san,  NULL); //applied!
+}
+
+
+
+static int decode_status(int status) {
+	if (WIFEXITED(status))
+		return WEXITSTATUS(status);
+	if (WIFSIGNALED(status))
+		return 128 + WTERMSIG(status);		//130 for Ctrl+C
+	return 1;
 }
