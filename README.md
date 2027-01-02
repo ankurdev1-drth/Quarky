@@ -15,12 +15,18 @@ and designed to grow into a command interface for robots.
 Requires gcc, make and the readline development files.
 - Arch/Manjaro: `sudo pacman -S base-devel readline`
 - Debian/Ubuntu: `sudo apt install build-essential libreadline-dev`
+- Fedora: `sudo dnf install readline readline-devel`
+- Install git : 
+   - Arch/Manjaro: `sudo pacman -S git`
+   - Debian/Ubuntu: `sudo apt install git`
+   - Fedora: `sudo dnf install git`
 -----------------------------------------------------------------------------------------------------------------------------------------------------
  
 ## Installation:-
 - Clone the repository in your terminal:` git clone https://github.com/ankurdev1-drth/quark `. 
-  `cd Quark`
-  `make ./quarky`
+- Mount using:  `cd Quark`
+- Make the shell: `make ./quarky`
+- Run : `./quarky`
 
 ## Project Layout:-
 - `src/parser.c`: splits input into words, pipeline stages and redirects
